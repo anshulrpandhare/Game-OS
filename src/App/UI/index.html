@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GameOS</title>
+  <link rel="icon" type="image/x-icon" href="https://gameos.local/favicon.ico" />
+  <link rel="stylesheet" href="https://gameos.local/styles.css" />
+</head>
+<body>
+  <!-- Full-Bleed Ultra-HD Hero Backdrop -->
+  <div class="backdrop">
+    <div id="bgA" class="bg-layer active"></div>
+    <div id="bgB" class="bg-layer"></div>
+    <div class="bg-scrim"></div>
+  </div>
+
+  <!-- Single-Screen PlayStation + macOS Minimal Canvas -->
+  <div class="screen">
+    <!-- Top Bar: Clean Typography Tabs on Left, Utility Icons & Date/Time on Right -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <nav class="top-tabs" aria-label="Library Filter">
+          <button class="top-tab active" data-tab="all">Games</button>
+          <button class="top-tab" data-tab="favorites">Favorites</button>
+          <button class="top-tab" data-tab="recent">Recent</button>
+        </nav>
+      </div>
+
+      <div class="topbar-right">
+        <!-- Strictly visible ONLY when a game controller is actively connected -->
+        <div id="padStatusBadge" class="pad-status" style="display:none;" title="Game Controller Connected">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="6" y1="12" x2="10" y2="12"></line>
+            <line x1="8" y1="10" x2="8" y2="14"></line>
+            <line x1="15" y1="13" x2="15.01" y2="13"></line>
+            <line x1="18" y1="11" x2="18.01" y2="11"></line>
+            <rect x="2" y="6" width="20" height="12" rx="6"></rect>
+          </svg>
+          <span>Controller</span>
+        </div>
+
+        <button id="btnSearch" class="icon-btn" title="Search Games (/)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+
+        <button id="btnRescan" class="icon-btn" title="Scan for Games">
+          <svg id="rescanSvg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+        </button>
+
+        <button id="btnFullscreen" class="icon-btn" title="Toggle Fullscreen (F11)">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <polyline points="9 21 3 21 3 15"></polyline>
+            <line x1="21" y1="3" x2="14" y2="10"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+        </button>
+
+        <button id="btnSettings" class="icon-btn" title="Folders &amp; Settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+
+        <span class="topbar-divider"></span>
+        <div class="datetime-cluster">
+          <span id="dateLabel" class="date-label">---</span>
+          <span class="date-dot">&middot;</span>
+          <span id="clock" class="clock">--:--</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Fixed-Height Ribbon Section (Prevents Any Layout Jump Across Empty Tabs) -->
+    <div class="ribbon-section">
+      <div id="ribbon" class="ribbon"></div>
+    </div>
+
+    <!-- Lower Stage Container (Consistent Bottom Alignment Across Games / Favorites / Recent) -->
+    <main class="lower-stage">
+      <!-- Empty State -->
+      <div id="emptyState" class="empty-state" style="display:none;">
+        <h1 id="emptyTitle">No games found</h1>
+        <p id="emptyDesc">Connect your hard drive or add a folder in Settings.</p>
+        <div id="emptyActions" class="actions-row" style="margin-top:20px;">
+          <button id="btnEmptyScan" class="action-btn">Scan Now</button>
+          <button id="btnEmptyFolders" class="action-btn secondary">Add Folder</button>
+        </div>
+      </div>
+
+      <!-- Focused Game Hero Info + Stats -->
+      <div id="heroStage" class="hero-animated">
+        <div class="hero-logo-wrap" id="heroLogoWrap">
+          <img id="heroLogoImg" class="hero-logo-img" alt="" style="display:none;" />
+          <h1 id="heroTitle" class="hero-title"></h1>
+        </div>
+
+        <div id="heroMetaLine" class="hero-meta-line"></div>
+        <p id="heroSubtitle" class="hero-subtitle"></p>
+
+        <div class="stats-row">
+          <div class="stat-item">
+            <span class="stat-label">Time played</span>
+            <span class="stat-value" id="statPlaytime">0m</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Sessions</span>
+            <span class="stat-value" id="statSessions">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Avg session</span>
+            <span class="stat-value" id="statAvgSession">—</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Last played</span>
+            <span class="stat-value" id="statLastPlayed">Never</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Install size</span>
+            <span class="stat-value" id="statSize">0 GB</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Anchored Bottom Bar: Play + (...) on Left, Subtle Monochrome SVG Prompts Aligned on Same Centerline Right -->
+      <div class="bottom-bar">
+        <div id="heroActionsRow" class="actions-row">
+          <button id="btnPlay" class="action-btn primary">
+            <span id="btnPlayText">Play Game</span>
+          </button>
+          <div class="more-wrap">
+            <button id="btnMore" class="more-btn" title="Game Options (M / X)">
+              <span>&bull;&bull;&bull;</span>
+            </button>
+
+            <div id="moreMenu" class="more-menu" style="display:none;">
+              <div class="menu-header">
+                <span id="menuExeSubtitle" class="menu-sub"></span>
+                <span id="menuSizeSubtitle" class="menu-sub-dim"></span>
+              </div>
+              <button id="menuItemExes" class="menu-item nav-focusable">
+                <span>Select Executable (.exe)</span>
+                <span class="menu-arrow">&#x203A;</span>
+              </button>
+              <button id="menuItemSessions" class="menu-item nav-focusable">
+                <span>Play History</span>
+                <span class="menu-arrow">&#x203A;</span>
+              </button>
+              <button id="menuItemProps" class="menu-item nav-focusable">
+                <span>Properties &amp; Launch Args</span>
+                <span class="menu-arrow">&#x203A;</span>
+              </button>
+              <button id="menuItemFavorite" class="menu-item nav-focusable">
+                <span id="menuFavLabel">Add to Favorites</span>
+              </button>
+              <button id="menuItemFolder" class="menu-item nav-focusable">
+                <span>Open Install Folder</span>
+              </button>
+              <button id="menuItemRefresh" class="menu-item nav-focusable">
+                <span>Refresh High-Res Art</span>
+              </button>
+              <div class="menu-divider"></div>
+              <button id="menuItemUninstall" class="menu-item danger nav-focusable">
+                <span>Uninstall Game</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="bottomHints" class="bottom-hints"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- FLOATING SEARCH OVERLAY -->
+  <div id="searchOverlay" class="overlay-backdrop" style="display:none;">
+    <div class="glass-sheet search-sheet">
+      <input id="searchInput" type="text" class="search-input" placeholder="Search games..." autocomplete="off" />
+      <div id="searchResults" class="search-results"></div>
+    </div>
+  </div>
+
+  <!-- EXECUTABLE PICKER OVERLAY -->
+  <div id="exeOverlay" class="overlay-backdrop" style="display:none;">
+    <div class="glass-sheet">
+      <div class="sheet-header">
+        <div>
+          <h3>Select Executable</h3>
+          <p id="exeSheetSub" class="sheet-sub"></p>
+        </div>
+        <button class="sheet-close" id="exeClose">&#x2715;</button>
+      </div>
+      <div id="exeList" class="sheet-list"></div>
+      <div class="sheet-footer">
+        <button id="btnBrowseExe" class="sheet-btn nav-focusable">Browse Custom .exe...</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLAY HISTORY OVERLAY -->
+  <div id="sessionsOverlay" class="overlay-backdrop" style="display:none;">
+    <div class="glass-sheet compact-sheet">
+      <div class="sheet-header">
+        <div>
+          <h3>Play History</h3>
+          <p id="sessionsSheetSub" class="sheet-sub"></p>
+        </div>
+        <button class="sheet-close" id="sessionsClose">&#x2715;</button>
+      </div>
+      <div id="sessionsList" class="sheet-list"></div>
+    </div>
+  </div>
+
+  <!-- GAME PROPERTIES OVERLAY -->
+  <div id="propsOverlay" class="overlay-backdrop" style="display:none;">
+    <div class="glass-sheet compact-sheet">
+      <div class="sheet-header">
+        <div>
+          <h3>Game Properties</h3>
+          <p id="propsSheetSub" class="sheet-sub"></p>
+        </div>
+        <button class="sheet-close" id="propsClose">&#x2715;</button>
+      </div>
+      <div class="settings-section" style="margin-top:0;">
+        <label class="prop-label">
+          <span>Display Title</span>
+          <input id="propNameInput" type="text" class="prop-input" />
+        </label>
+        <label class="prop-label">
+          <span>Launch Arguments (optional, e.g. -dx11 -windowed)</span>
+          <input id="propArgsInput" type="text" class="prop-input" placeholder="None" />
+        </label>
+        <div id="propFolderInfo" class="path-row" style="font-size:12px;color:var(--text-muted);word-break:break-all;"></div>
+      </div>
+      <div class="sheet-footer">
+        <button id="btnSaveProps" class="sheet-btn primary">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- UNINSTALL CONFIRMATION OVERLAY -->
+  <div id="uninstallOverlay" class="overlay-backdrop" style="display:none;">
+    <div class="glass-sheet compact-sheet">
+      <div class="sheet-header">
+        <div>
+          <h3>Uninstall <span id="uninstTitle"></span></h3>
+          <p id="uninstSub" class="sheet-sub"></p>
+        </div>
+        <button class="sheet-close" id="uninstClose">&#x2715;</button>
+      </div>
+      <div class="sheet-list">
+        <button id="btnUninstOfficial" class="sheet-option nav-focusable">
+          <strong>Run Official Uninstaller</strong>
+          <span>Launches unins000.exe to cleanly uninstall</span>
+        </button>
+        <button id="btnUninstDelete" class="sheet-option danger nav-focusable">
+          <strong>Delete Game Folder</strong>
+          <span>Permanently removes game files from disk</span>
+        </button>
+        <button id="btnUninstLibrary" class="sheet-option nav-focusable">
+          <strong>Remove from GameOS Only</strong>
+          <span>Keeps game files untouched</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS & PATHS OVERLAY -->
+  <div id="settingsOverlay" class="overlay-backdrop" style="display:none;">
+    <div class="glass-sheet">
+      <div class="sheet-header">
+        <div>
+          <h3>Game Folders &amp; Settings</h3>
+          <p class="sheet-sub">Add folders from your external hard drive or PC to auto-detect games.</p>
+        </div>
+        <button class="sheet-close" id="settingsClose">&#x2715;</button>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-row-head">
+          <span>Scan Folders</span>
+          <div style="display:flex;gap:10px;">
+            <button id="btnAddFolder" class="sheet-btn nav-focusable">+ Add Folder</button>
+            <button id="btnSettingsScan" class="sheet-btn primary nav-focusable">Scan Now</button>
+          </div>
+        </div>
+        <div id="scanPathsList" class="sheet-list"></div>
+      </div>
+
+      <div class="settings-section">
+        <label class="toggle-item nav-focusable">
+          <span>Offline mode (use only local icons &amp; game folder art)</span>
+          <input type="checkbox" id="cfgOfflineOnly" />
+        </label>
+        <label class="toggle-item nav-focusable">
+          <span>Auto-detect games across connected drives</span>
+          <input type="checkbox" id="cfgAutoDrives" />
+        </label>
+        <label class="toggle-item nav-focusable">
+          <span>Fetch highest-resolution artwork online</span>
+          <input type="checkbox" id="cfgAutoMeta" />
+        </label>
+        <label class="toggle-item nav-focusable">
+          <span>Start in fullscreen mode (F11)</span>
+          <input type="checkbox" id="cfgFullscreen" />
+        </label>
+        <label class="toggle-item nav-focusable">
+          <span>Console navigation &amp; launch sounds</span>
+          <input type="checkbox" id="cfgUiSounds" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastWrap" class="toast-wrap"></div>
+  <script src="https://gameos.local/app.js"></script>
+</body>
+</html>
