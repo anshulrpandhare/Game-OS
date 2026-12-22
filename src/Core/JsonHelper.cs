@@ -39,7 +39,15 @@ namespace GameOS.Core
 
             if (File.Exists(filePath))
             {
-                File.Replace(tempPath, filePath, null);
+                try
+                {
+                    File.Replace(tempPath, filePath, null);
+                }
+                catch
+                {
+                    File.Copy(tempPath, filePath, true);
+                    File.Delete(tempPath);
+                }
             }
             else
             {

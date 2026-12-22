@@ -692,6 +692,7 @@ namespace GameOS.Core
         public static List<UninstallProgram> GetUninstallPrograms()
         {
             var progs = new List<UninstallProgram>();
+            if (Path.DirectorySeparatorChar == '/') return progs;
             if (Environment.Is64BitOperatingSystem)
             {
                 ReadRegistryView(RegistryView.Registry64, progs);
@@ -746,17 +747,19 @@ namespace GameOS.Core
         private List<Program> GetDesktopShortcuts()
         {
             var list = new List<Program>();
+            if (Path.DirectorySeparatorChar == '/') return list;
+
             string[] dirs = new string[]
             {
                 Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
                 Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory)
             };
 
-            Type shellType = Type.GetTypeFromProgID("WScript.Shell");
-            if (shellType == null) return list;
             object shell = null;
             try
             {
+                Type shellType = Type.GetTypeFromProgID("WScript.Shell");
+                if (shellType == null) return list;
                 shell = Activator.CreateInstance(shellType);
                 foreach (string d in dirs)
                 {

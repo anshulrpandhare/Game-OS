@@ -297,30 +297,38 @@ namespace GameOS.Core
                 }
 
                 // Drive stats
-                foreach (DriveInfo d in DriveInfo.GetDrives())
+                try
                 {
-                    if (!d.IsReady) continue;
-                    if (d.DriveType != DriveType.Fixed && d.DriveType != DriveType.Removable) continue;
-
-                    string root = d.RootDirectory.FullName;
-                    var gamesOnDrive = Games.Where(g =>
+                    foreach (DriveInfo d in DriveInfo.GetDrives())
                     {
-                        string p = !string.IsNullOrEmpty(g.ResolvedInstallDir) ? g.ResolvedInstallDir : g.InstallDirectory;
-                        return !string.IsNullOrEmpty(p) && p.StartsWith(root, StringComparison.OrdinalIgnoreCase);
-                    }).ToList();
+                        try
+                        {
+                            if (!d.IsReady) continue;
+                            if (d.DriveType != DriveType.Fixed && d.DriveType != DriveType.Removable) continue;
 
-                    stats.Drives.Add(new DriveStat
-                    {
-                        DriveRoot = root,
-                        VolumeLabel = string.IsNullOrEmpty(d.VolumeLabel) ? "Local Disk" : d.VolumeLabel,
-                        DriveType = d.DriveType.ToString(),
-                        IsAppDrive = string.Equals(root, _paths.AppDriveRoot, StringComparison.OrdinalIgnoreCase),
-                        TotalSizeBytes = d.TotalSize,
-                        FreeSpaceBytes = d.AvailableFreeSpace,
-                        GamesSizeBytes = gamesOnDrive.Sum(g => g.InstallSize),
-                        GameCount = gamesOnDrive.Count
-                    });
+                            string root = d.RootDirectory.FullName;
+                            var gamesOnDrive = Games.Where(g =>
+                            {
+                                string p = !string.IsNullOrEmpty(g.ResolvedInstallDir) ? g.ResolvedInstallDir : g.InstallDirectory;
+                                return !string.IsNullOrEmpty(p) && p.StartsWith(root, StringComparison.OrdinalIgnoreCase);
+                            }).ToList();
+
+                            stats.Drives.Add(new DriveStat
+                            {
+                                DriveRoot = root,
+                                VolumeLabel = string.IsNullOrEmpty(d.VolumeLabel) ? "Local Disk" : d.VolumeLabel,
+                                DriveType = d.DriveType.ToString(),
+                                IsAppDrive = string.Equals(root, _paths.AppDriveRoot, StringComparison.OrdinalIgnoreCase),
+                                TotalSizeBytes = d.TotalSize,
+                                FreeSpaceBytes = d.AvailableFreeSpace,
+                                GamesSizeBytes = gamesOnDrive.Sum(g => g.InstallSize),
+                                GameCount = gamesOnDrive.Count
+                            });
+                        }
+                        catch { }
+                    }
                 }
+                catch { }
 
                 stats.RecentSessions = Games
                     .SelectMany(g => (g.Sessions ?? new List<PlaySession>()).Select(s => new GamePlaySessionSummary
